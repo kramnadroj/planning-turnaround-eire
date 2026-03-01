@@ -14,7 +14,7 @@ export default function NationalTrendChart({ data }: Props) {
           <XAxis dataKey="year" />
           <YAxis label={{ value: 'Median days', angle: -90, position: 'insideLeft', offset: -5 }} />
           <Tooltip
-            formatter={(v: number) => [`${Math.round(v)} days`, 'Median']}
+            formatter={(v: number | undefined) => [`${Math.round(v ?? 0)} days`, 'Median'] as [string, string]}
             labelFormatter={(l) => `Year: ${l}`}
           />
           <Line type="monotone" dataKey="medianDays" stroke="#2563eb" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} />

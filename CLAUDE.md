@@ -2,41 +2,26 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Project
-
-Irish Planning Decision Speed Visualiser — a React + TypeScript single-page application that visualises Irish planning authority decision times.
-
 ## Commands
 
-- `npm run dev` — start Vite dev server
-- `npm run build` — type-check and build for production
-- `npm run lint` — run ESLint
-- `npm test` — run all tests once (Vitest)
+- `npm run dev` — start dev server at http://localhost:5173
+- `npm test` — run all tests (Vitest)
 - `npm run test:watch` — run tests in watch mode
-- `npm run fetch-data` — fetch planning data via tsx scripts/fetch-data.ts
-
-### Run a single test file
-
-```bash
-npx vitest run src/path/to/file.test.ts
-```
+- `npm run build` — production build to `dist/`
+- `npm run fetch-data` — re-fetch and regenerate `public/data/national.json` and `public/data/councils.json` from the ArcGIS API (takes several minutes)
 
 ## Architecture
 
-- `src/App.tsx` — root component, assembles the page
-- `src/index.css` — Tailwind CSS entry point
-- `src/test-setup.ts` — Vitest global setup (imports @testing-library/jest-dom)
-- `scripts/fetch-data.ts` — data fetch script (run with tsx)
+Single-page React + TypeScript app (Vite). No routing, no backend.
 
-### Key data flow
+**Data flow:** `scripts/fetch-data.ts` queries the [National Planning Applications ArcGIS API](https://data.gov.ie/dataset/national-planning-applications), aggregates to median days-to-decision per council per year, and writes two static JSON files to `public/data/`. These files are committed to the repo and loaded at runtime by `src/hooks/useData.ts`.
 
-1. `scripts/fetch-data.ts` fetches Irish planning data and writes to `public/data/`
-2. `App.tsx` loads data at runtime and passes it to chart/map components
-3. Recharts powers time-series charts; React-Leaflet powers the map
+**State** lives in `App` (`selectedCouncil`, `fromYear`, `toYear`) and flows down as props. `CouncilMap` and `CouncilChart` share `selectedCouncil` for linked highlighting.
 
-## Stack
+**Key files:**
+- `src/lib/process-data.ts` — pure data aggregation functions (fully tested)
+- `src/hooks/useData.ts` — loads the two JSON files
+- `src/components/` — NationalTrendChart, FilterBar, CouncilMap, CouncilChart
+- `scripts/fetch-data.ts` — data refresh script
 
-- Vite + React + TypeScript
-- Tailwind CSS v3
-- Recharts (charts), React-Leaflet / Leaflet (map)
-- Vitest + Testing Library (tests)
+**Council boundary GeoJSON** is at `public/data/local-authorities.geojson`. The `NAME_FIELD` constant in `CouncilMap.tsx` is set to `'council'` — a normalised property added to each GeoJSON feature that exactly matches the `PlanningAuthority` values from the planning API.

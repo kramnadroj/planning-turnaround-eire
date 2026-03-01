@@ -20,14 +20,15 @@ export default function CouncilChart({ data, selectedCouncil, onSelectCouncil }:
           layout="vertical"
           margin={{ top: 5, right: 30, left: 160, bottom: 20 }}
           onClick={e => {
-            const name = e?.activePayload?.[0]?.payload?.council ?? null
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const name = (e as any)?.activePayload?.[0]?.payload?.council ?? null
             onSelectCouncil(name === selectedCouncil ? null : name)
           }}
         >
           <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
           <XAxis type="number" label={{ value: 'Median days', position: 'insideBottom', offset: -10 }} />
           <YAxis type="category" dataKey="council" tick={{ fontSize: 11 }} width={155} />
-          <Tooltip formatter={(v: number) => [`${Math.round(v)} days`, 'Median']} />
+          <Tooltip formatter={(v: number | undefined) => [`${Math.round(v ?? 0)} days`, 'Median'] as [string, string]} />
           <Bar dataKey="medianDays" radius={[0, 4, 4, 0]}>
             {sorted.map(entry => (
               <Cell
