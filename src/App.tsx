@@ -11,7 +11,11 @@ export default function App() {
   const [fromYear, setFromYear] = useState<number | null>(null)
   const [toYear, setToYear] = useState<number | null>(null)
 
-  const years = useMemo(() => national?.data.map(d => d.year) ?? [], [national])
+  const currentYear = new Date().getFullYear()
+  const years = useMemo(
+    () => national?.data.map(d => d.year).filter(y => y >= 2010 && y < currentYear) ?? [],
+    [national, currentYear],
+  )
   const activeFrom = fromYear ?? years[0] ?? 2010
   const activeTo = toYear ?? years[years.length - 1] ?? 2024
 

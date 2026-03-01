@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { MapContainer, TileLayer, GeoJSON } from 'react-leaflet'
 import type { GeoJsonObject, Feature } from 'geojson'
-import type { Layer, LeafletMouseEvent, PathOptions } from 'leaflet'
+import type { Layer, PathOptions } from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 
 // NAME_FIELD: the 'council' property added during GeoJSON transformation.
@@ -54,7 +54,7 @@ export default function CouncilMap({ data, selectedCouncil, onSelectCouncil }: P
     if (days != null) {
       (layer as { bindTooltip: (s: string) => void }).bindTooltip(`${name}: ${Math.round(days)} days`)
     }
-    layer.on({ click: (_e: LeafletMouseEvent) => onSelectCouncil(name === selectedCouncil ? null : name) })
+    layer.on({ click: () => onSelectCouncil(name === selectedCouncil ? null : name) })
   }
 
   return (
